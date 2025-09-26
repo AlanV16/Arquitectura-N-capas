@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-user-plus me-2"></i>{{ title }}
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    {% csrf_token %}
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="nombre" class="form-label">
+                                <i class="fas fa-user me-1"></i>Nombre <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" class="form-control" id="nombre" name="nombre" 
+                                   placeholder="Ingrese el nombre completo" required>
+                            <div class="form-text">Mínimo 2 caracteres</div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="email" class="form-label">
+                                <i class="fas fa-envelope me-1"></i>Email <span class="text-danger">*</span>
+                            </label>
+                            <input type="email" class="form-control" id="email" name="email" 
+                                   placeholder="usuario@ejemplo.com" required>
+                            <div class="form-text">Debe ser un email válido y único</div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="telefono" class="form-label">
+                                <i class="fas fa-phone me-1"></i>Teléfono
+                            </label>
+                            <input type="tel" class="form-control" id="telefono" name="telefono" 
+                                   placeholder="+1234567890">
+                            <div class="form-text">Opcional - Formato internacional</div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="tipo_usuario" class="form-label">
+                                <i class="fas fa-user-tag me-1"></i>Tipo de Usuario
+                            </label>
+                            <select class="form-select" id="tipo_usuario" name="tipo_usuario">
+                                {% for value, label in tipos_usuario %}
+                                    <option value="{{ value }}" {% if value == 'usuario' %}selected{% endif %}>
+                                        {{ label }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                            <div class="form-text">Seleccione el tipo de usuario</div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="alert alert-info">
+                                <i class="fas fa-info-circle me-2"></i>
+                                <strong>Información:</strong> Todos los campos marcados con <span class="text-danger">*</span> son obligatorios.
+                                El sistema validará automáticamente el formato del email y la unicidad.
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'lista_usuarios' %}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left me-1"></i>Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-1"></i>Crear Usuario
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Validación del formulario
+    document.addEventListener('DOMContentLoaded', function() {
+        const form = document.querySelector('form');
+        const nombreInput = document.getElementById('nombre');
+        const emailInput = document.getElementById('email');
+        
+        form.addEventListener('submit', function(e) {
+            let isValid = true;
+            
+            // Validar nombre
+            if (nombreInput.value.trim().length < 2) {
+                alert('El nombre debe tener al menos 2 caracteres');
+                isValid = false;
+            }
+            
+            // Validar email básico
+            const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailPattern.test(emailInput.value)) {
+                alert('Por favor ingrese un email válido');
+                isValid = false;
+            }
+            
+            if (!isValid) {
+                e.preventDefault();
+            }
+        });
+    });
+</script>
+{% endblock %}

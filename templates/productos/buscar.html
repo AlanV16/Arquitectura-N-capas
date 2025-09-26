@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-search me-2"></i>{{ title }}</h2>
+    <a href="{% url 'lista_productos' %}" class="btn btn-outline-success">
+        <i class="fas fa-list me-1"></i>Ver Todos
+    </a>
+</div>
+
+<!-- Formulario de búsqueda -->
+<div class="search-form">
+    <form method="GET" action="{% url 'buscar_productos' %}">
+        <div class="row">
+            <div class="col-md-8">
+                <input type="text" class="form-control" name="q" placeholder="Buscar por nombre o descripción..." 
+                       value="{{ termino_busqueda }}" autofocus>
+            </div>
+            <div class="col-md-4">
+                <button type="submit" class="btn btn-success me-2">
+                    <i class="fas fa-search me-1"></i>Buscar
+                </button>
+                <a href="{% url 'buscar_productos' %}" class="btn btn-outline-secondary">
+                    <i class="fas fa-refresh me-1"></i>Limpiar
+                </a>
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- Resultados de búsqueda -->
+<div class="card">
+    <div class="card-header">
+        <h5 class="card-title mb-0">
+            <i class="fas fa-search me-2"></i>
+            Resultados de Búsqueda
+            {% if termino_busqueda %}
+                para "{{ termino_busqueda }}" ({{ productos|length }} encontrados)
+            {% endif %}
+        </h5>
+    </div>
+    <div class="card-body p-0">
+        {% if termino_busqueda %}
+            {% if productos %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nombre</th>
+                                <th>Descripción</th>
+                                <th>Precio</th>
+                                <th>Categoría</th>
+                                <th>Stock</th>
+                                <th>Estado</th>
+                                <th>Fecha Creación</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for producto in productos %}
+                            <tr>
+                                <td>{{ producto.id }}</td>
+                                <td>
+                                    <strong>{{ producto.nombre }}</strong>
+                                </td>
+                                <td>
+                                    {% if producto.descripcion %}
+                                        <span class="text-muted">{{ producto.descripcion|truncatechars:50 }}</span>
+                                    {% else %}
+                                        <span class="text-muted">-</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <strong class="text-success">${{ producto.precio|floatformat:2 }}</strong>
+                                </td>
+                                <td>
+                                    <span class="badge bg-info">{{ producto.get_categoria_display }}</span>
+                                </td>
+                                <td>
+                                    {% if producto.stock > 0 %}
+                                        <span class="badge bg-success">{{ producto.stock }} unidades</span>
+                                    {% else %}
+                                        <span class="badge bg-warning">Sin stock</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if producto.activo %}
+                                        <span class="badge bg-success">Activo</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">Inactivo</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <small class="text-muted">
+                                        {{ producto.fecha_creacion|date:"d/m/Y H:i" }}
+                                    </small>
+                                </td>
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        <a href="{% url 'editar_producto' producto.id %}" class="btn btn-sm btn-outline-success" title="Editar">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <a href="{% url 'eliminar_producto' producto.id %}" 
+                                           class="btn btn-sm btn-outline-danger" 
+                                           title="Eliminar"
+                                           onclick="return confirm('¿Estás seguro de que quieres eliminar este producto?')">
+                                            <i class="fas fa-trash"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">No se encontraron productos</h5>
+                    <p class="text-muted">No hay productos que coincidan con "{{ termino_busqueda }}"</p>
+                    <a href="{% url 'crear_producto' %}" class="btn btn-success">
+                        <i class="fas fa-plus me-1"></i>Crear Producto
+                    </a>
+                </div>
+            {% endif %}
+        {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                <h5 class="text-muted">Buscar Productos</h5>
+                <p class="text-muted">Ingresa un término de búsqueda para encontrar productos</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

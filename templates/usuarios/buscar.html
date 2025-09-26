@@ -1,0 +1,138 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-search me-2"></i>{{ title }}</h2>
+    <a href="{% url 'lista_usuarios' %}" class="btn btn-outline-primary">
+        <i class="fas fa-list me-1"></i>Ver Todos
+    </a>
+</div>
+
+<!-- Formulario de búsqueda -->
+<div class="search-form">
+    <form method="GET" action="{% url 'buscar_usuarios' %}">
+        <div class="row">
+            <div class="col-md-8">
+                <input type="text" class="form-control" name="q" placeholder="Buscar por nombre o email..." 
+                       value="{{ termino_busqueda }}" autofocus>
+            </div>
+            <div class="col-md-4">
+                <button type="submit" class="btn btn-primary me-2">
+                    <i class="fas fa-search me-1"></i>Buscar
+                </button>
+                <a href="{% url 'buscar_usuarios' %}" class="btn btn-outline-secondary">
+                    <i class="fas fa-refresh me-1"></i>Limpiar
+                </a>
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- Resultados de búsqueda -->
+<div class="card">
+    <div class="card-header">
+        <h5 class="card-title mb-0">
+            <i class="fas fa-search me-2"></i>
+            Resultados de Búsqueda
+            {% if termino_busqueda %}
+                para "{{ termino_busqueda }}" ({{ usuarios|length }} encontrados)
+            {% endif %}
+        </h5>
+    </div>
+    <div class="card-body p-0">
+        {% if termino_busqueda %}
+            {% if usuarios %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nombre</th>
+                                <th>Email</th>
+                                <th>Teléfono</th>
+                                <th>Tipo</th>
+                                <th>Estado</th>
+                                <th>Fecha Creación</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for usuario in usuarios %}
+                            <tr>
+                                <td>{{ usuario.id }}</td>
+                                <td>
+                                    <strong>{{ usuario.nombre }}</strong>
+                                </td>
+                                <td>
+                                    <a href="mailto:{{ usuario.email }}" class="text-decoration-none">
+                                        {{ usuario.email }}
+                                    </a>
+                                </td>
+                                <td>
+                                    {% if usuario.telefono %}
+                                        <a href="tel:{{ usuario.telefono }}" class="text-decoration-none">
+                                            {{ usuario.telefono }}
+                                        </a>
+                                    {% else %}
+                                        <span class="text-muted">-</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if usuario.tipo_usuario == 'admin' %}
+                                        <span class="badge bg-danger">{{ usuario.get_tipo_usuario_display }}</span>
+                                    {% elif usuario.tipo_usuario == 'moderador' %}
+                                        <span class="badge bg-warning">{{ usuario.get_tipo_usuario_display }}</span>
+                                    {% else %}
+                                        <span class="badge bg-primary">{{ usuario.get_tipo_usuario_display }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if usuario.activo %}
+                                        <span class="badge bg-success">Activo</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">Inactivo</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <small class="text-muted">
+                                        {{ usuario.fecha_creacion|date:"d/m/Y H:i" }}
+                                    </small>
+                                </td>
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        <a href="{% url 'editar_usuario' usuario.id %}" class="btn btn-sm btn-outline-primary" title="Editar">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <a href="{% url 'eliminar_usuario' usuario.id %}" 
+                                           class="btn btn-sm btn-outline-danger" 
+                                           title="Eliminar"
+                                           onclick="return confirm('¿Estás seguro de que quieres eliminar este usuario?')">
+                                            <i class="fas fa-trash"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">No se encontraron usuarios</h5>
+                    <p class="text-muted">No hay usuarios que coincidan con "{{ termino_busqueda }}"</p>
+                    <a href="{% url 'crear_usuario' %}" class="btn btn-primary">
+                        <i class="fas fa-plus me-1"></i>Crear Usuario
+                    </a>
+                </div>
+            {% endif %}
+        {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                <h5 class="text-muted">Buscar Usuarios</h5>
+                <p class="text-muted">Ingresa un término de búsqueda para encontrar usuarios</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
